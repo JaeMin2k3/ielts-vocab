@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn từ vựng IELTS</title>
+<meta name="claude:search" content="Ứng dụng thẻ ghi nhớ ôn từ vựng IELTS theo phương pháp lặp lại ngắt quãng, giống Anki. Người học lật thẻ, tự chấm Lại / Khó / Được / Dễ, và ứng dụng hẹn ngày ôn lại. Có lộ trình chia từ theo từng ngày kèm truyện ngắn dùng các từ đó, cụm từ đi kèm và câu ví dụ cho mỗi từ, danh sách từ cần học hôm nay, chọn ôn theo tuần hoặc chỉ các từ hay sai, trang tiến độ với biểu đồ, thêm từ riêng và nghe phát âm. Thẻ trắng lớn trên nền xanh coban.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fb,#0d1220);--ink:light-dark(#111628,#e8ecf7);--mute:light-dark(#5a6178,#9aa3bd);--band:light-dark(#1f3fd1,#162c8f);--card:light-dark(#fff,#161d33);--line:light-dark(#dde2ef,#273150);--acc:#ff6b4a;--good:light-dark(#1f3fd1,#7d95ff);--soft:light-dark(#e8ecfb,#1c2645)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding-block:20px 104px}
+header .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:baseline;justify-content:space-between}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:700}
+#sync{font-size:13px;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.stat b{display:block;font-size:clamp(24px,4vw,34px);line-height:1.1;font-weight:700}
+.stat span{font-size:13px;opacity:.85}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:14px}.stat b{font-size:24px}nav button{padding:8px 14px;min-height:44px}}
+nav{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}
+nav button{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:999px;padding:10px 18px;min-height:44px}
+nav button[aria-selected=true]{background:#fff;color:var(--band);font-weight:500}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top"><h1>Ôn từ vựng IELTS</h1><span id="sync">Đang tải…</span></div>
+  <div class="stats">
+   <div class="stat"><b id="sDue">–</b><span>thẻ đến hạn hôm nay</span></div>
+   <div class="stat"><b id="sNew">–</b><span>từ mới còn lại hôm nay</span></div>
+   <div class="stat"><b id="sKnown">–</b><span id="sKnownL">đã thuộc / 4.500</span></div>
+   <div class="stat"><b id="sStreak">–</b><span>ngày học liên tiếp</span></div>
+  </div>
+  <nav role="tablist">
+   <button role="tab" data-v="study" aria-selected="true">Ôn tập</button>
+   <button role="tab" data-v="plan" aria-selected="false">Lộ trình</button>
+   <button role="tab" data-v="progress" aria-selected="false">Tiến độ</button>
+   <button role="tab" data-v="list" aria-selected="false">Danh sách từ</button>
+   <button role="tab" data-v="add" aria-selected="false">Thêm từ</button>
+   <button role="tab" data-v="settings" aria-selected="false">Cài đặt</button>
+  </nav>
+ </div>
+</header>
+
+<style>
+main{margin-top:-84px;padding-bottom:48px}
+.view[hidden]{display:none}
+.card{background:var(--card);border-radius:20px;box-shadow:0 18px 40px -18px rgba(10,20,60,.45);border:1px solid var(--line)}
+#flash{min-height:340px;padding:28px clamp(20px,4vw,44px);display:flex;flex-direction:column;gap:10px;cursor:pointer;position:relative}
+#flash .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.chip{background:var(--soft);border-radius:999px;padding:2px 10px;font-size:13px}
+.chip.new{background:var(--acc);color:#fff}
+#front{font-size:clamp(30px,6vw,52px);line-height:1.1;font-weight:700;margin-top:18px;overflow-wrap:anywhere}
+#ipa{color:var(--mute);font-size:18px}
+#say{position:absolute;top:20px;right:20px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--good);display:grid;place-items:center}
+#back{border-top:2px dashed var(--line);margin-top:14px;padding-top:16px;display:grid;gap:8px}
+#back[hidden]{display:none}
+#bMean{font-size:clamp(20px,3.5vw,28px);font-weight:500}
+#bEx{font-style:italic;color:var(--mute)}
+#bNote{font-size:14px;color:var(--mute)}
+#bCol:empty,#bSen:empty{display:none}
+.lab{font-size:13px;color:var(--mute);margin:6px 0 4px}
+.cols2{display:flex;flex-wrap:wrap;gap:6px}
+.cols2 span{background:var(--soft);border-radius:8px;padding:4px 10px;font-size:15px}
+.sen{display:flex;gap:10px;align-items:flex-start}
+.sen p{margin:0}
+.sen .vi{color:var(--mute);font-size:14px;margin-top:2px}
+.mini{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--good);display:grid;place-items:center;padding:0}
+#storyBox{margin-top:18px}
+#storyBox[hidden]{display:none}
+#storyBox h3{margin:0 0 4px;font-size:18px}
+#storyBox .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+#stEn{font-size:17px;line-height:1.7;margin:0}
+#stEn b{color:var(--good);font-weight:600}
+#stVi{color:var(--mute);margin:12px 0 0;line-height:1.6}
+#stVi[hidden]{display:none}
+#hint{margin-top:auto;color:var(--mute);font-size:14px;text-align:center}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.grades button{border:0;border-radius:14px;padding:12px 6px;min-height:64px;background:var(--card);border:1px solid var(--line);display:grid;gap:2px}
+.grades button b{font-weight:500}
+.grades button small{color:var(--mute);font-size:13px}
+.grades button[data-g="1"]{border-color:var(--acc)}
+.grades button[data-g="3"]{background:var(--good);color:#fff;border-color:var(--good)}
+.grades button[data-g="3"] small{color:rgba(255,255,255,.85)}
+.grades[hidden]{display:none}
+#showBtn{width:100%;margin-top:14px;min-height:56px;border:0;border-radius:14px;background:var(--good);color:#fff;font-weight:500;font-size:17px}
+#showBtn[hidden]{display:none}
+.keys{font-size:13px;color:var(--mute);text-align:center;margin-top:10px}
+#done{padding:40px clamp(20px,4vw,44px);text-align:center}
+#done h2{font-size:clamp(24px,4vw,34px);margin:.2em 0}
+#done[hidden]{display:none}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:4px;max-width:620px;margin:22px auto 0}
+.days i{aspect-ratio:1;border-radius:3px;background:var(--soft)}
+.days i.on{background:var(--good)}
+.days i.today{outline:2px solid var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;margin-bottom:14px}
+.bar label{font-weight:500}
+.bar select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);font-size:16px;flex:1 1 200px}
+#todayBox{margin-top:18px}
+.lag{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;margin-bottom:14px;border-color:var(--acc)}
+.lag[hidden]{display:none}
+.skiprow{display:flex;justify-content:flex-end;margin-top:10px}
+.skiprow[hidden]{display:none}
+#todayBox h3{margin:0 0 8px;font-size:18px}
+#tCount{color:var(--mute);font-weight:400;font-size:15px}
+.ti{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr);gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center;font-size:15px}
+.ti .vi{color:var(--mute)}
+button.ti{width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;color:inherit;font:inherit}
+button.ti:hover{background:var(--soft)}
+.row b[data-open]{cursor:pointer;color:var(--good);text-decoration:underline dotted;text-underline-offset:3px}
+.ti.cur{font-weight:500}
+.tag{font-size:12px;border-radius:999px;padding:2px 8px;background:var(--soft);white-space:nowrap}
+.tag.n{background:var(--acc);color:#fff}.tag.w{background:#c62828;color:#fff}
+@media(max-width:560px){.ti{grid-template-columns:auto minmax(0,1fr)}.ti .vi{grid-column:2}}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;min-height:44px}
+.btn.pri{background:var(--good);color:#fff;border-color:var(--good)}
+</style>
+<main class="wrap">
+ <section class="view" id="v-study">
+  <div class="card bar">
+   <label for="mode">Học hôm nay</label>
+   <select id="mode" class="live">
+    <option value="sched">Theo lịch (ôn đến hạn + từ mới)</option>
+    <option value="catchup">Học bù các ngày đã lỡ</option>
+    <option value="day">Một ngày trong lộ trình</option>
+    <option value="wrong">Chỉ các từ hay sai</option>
+    <option value="week">Chỉ một tuần</option>
+    <option value="custom">Chỉ từ tự thêm</option>
+   </select>
+   <select id="modeWeek" class="live" aria-label="Chọn tuần" hidden></select>
+   <select id="modeDay" class="live" aria-label="Chọn ngày" hidden></select>
+  </div>
+  <div class="card lag" id="lagBox" hidden><span id="lagTxt"></span><button class="btn pri" type="button" id="lagBtn">Học bù ngay</button></div>
+  <div class="card" id="flash" tabindex="0" aria-live="polite">
+   <div class="meta"><span class="chip" id="mTopic">Tuần 1</span><span class="chip" id="mState">Mới</span></div>
+   <button id="say" type="button" aria-label="Nghe phát âm"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+   <div id="front">hometown</div>
+   <div id="ipa"></div>
+   <div id="back" hidden>
+    <div id="bMean"></div>
+    <div id="bEx"></div>
+    <div id="bNote"></div>
+    <div id="bCol"></div>
+    <div id="bSen"></div>
+   </div>
+   <div id="hint">Chạm vào thẻ hoặc nhấn phím cách để lật</div>
+  </div>
+  <button id="showBtn" type="button">Lật thẻ</button>
+  <div class="grades" id="grades" hidden>
+   <button type="button" data-g="1"><b>Lại</b><small id="p1">xem lại ngay</small></button>
+   <button type="button" data-g="2"><b>Khó</b><small id="p2"></small></button>
+   <button type="button" data-g="3"><b>Được</b><small id="p3"></small></button>
+   <button type="button" data-g="4"><b>Dễ</b><small id="p4"></small></button>
+  </div>
+  <div class="skiprow"><button class="btn" type="button" id="skipBtn">Bỏ qua →</button></div>
+  <div class="keys">Phím tắt: cách = lật · 1 Lại · 2 Khó · 3 Được · 4 Dễ · → bỏ qua · P = nghe</div>
+  <div class="card" id="done" hidden>
+   <h2>Xong phần hôm nay</h2>
+   <p id="doneTxt">Quay lại ngày mai để ôn tiếp.</p>
+   <button class="btn" type="button" id="moreNew">Học thêm 10 từ mới</button>
+   <div class="days" id="days" aria-label="Các ngày đã học trong 10 tuần gần nhất"></div>
+  </div>
+  <div class="card panel" id="storyBox" hidden>
+   <h3 id="stTitle">Câu chuyện của ngày</h3>
+   <p class="sub">Đọc truyện để thấy các từ của ngày được dùng trong ngữ cảnh. Từ cần học được tô đậm.</p>
+   <p id="stEn"></p>
+   <p id="stVi" hidden></p>
+   <div class="inline" style="margin-top:12px"><button class="btn" type="button" id="stTr">Xem bản dịch</button><button class="btn" type="button" id="stSay">Nghe truyện</button></div>
+  </div>
+  <div class="card panel" id="todayBox">
+   <h3>Danh sách hôm nay <span id="tCount"></span></h3>
+   <div id="tList"></div>
+  </div>
+ </section>
+
+<style>
+.panel{padding:22px clamp(16px,3vw,32px)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.filters input,.filters select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);font-size:16px}
+.filters input{flex:1 1 220px}
+#count{color:var(--mute);font-size:14px;margin:0 0 8px}
+#rows{display:grid}
+.row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) auto;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.row b{font-weight:500;overflow-wrap:anywhere}
+.row .vi{color:var(--mute);overflow-wrap:anywhere}
+.row .st{font-size:13px;white-space:nowrap}
+.row .x{border:0;background:none;color:var(--acc);font-size:13px;padding:4px;min-height:32px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) auto}.row .vi{grid-column:1/-1;grid-row:2}}
+#moreRows{margin-top:12px}
+</style>
+ <style>
+.pg{display:grid;gap:18px}
+.pg h3{margin:0 0 10px;font-size:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi b{display:block;font-size:clamp(24px,4vw,32px);line-height:1.1}
+.kpi span{font-size:13px;color:var(--mute)}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stackbar{display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--soft);margin-top:12px}
+.stackbar i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.cols{display:flex;align-items:flex-end;gap:4px;height:120px}
+.cols div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:12px;color:var(--mute)}
+.cols i{display:block;width:100%;background:var(--good);border-radius:4px 4px 0 0;min-height:2px}
+.cols div.t i{background:var(--acc)}
+.wk{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px;padding:3px 0}
+.wk .tr{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;display:flex}
+.wk .tr i{display:block}
+.wk span:last-child{text-align:right;color:var(--mute)}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.wr .vi{color:var(--mute)}.wr .n{color:#c62828;white-space:nowrap;font-size:13px}
+@media(max-width:560px){.wr{grid-template-columns:minmax(0,1fr) auto}.wr .vi{grid-column:1/-1;grid-row:2}}
+.empty{color:var(--mute);margin:0}
+</style>
+ <style>
+.plh{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.plh h3{margin:0;font-size:20px}
+.plh p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.plh label{font-size:14px}
+.plh input{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);font-size:16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;text-align:left;display:grid;gap:4px;min-height:96px}
+.tile b{font-size:17px}
+.tile small{color:var(--mute);font-size:13px}
+.tile .tr{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.tile .tr i{display:block;height:100%;background:var(--good)}
+.tile.today{border:2px solid var(--acc)}
+.tile.done{background:var(--soft)}
+.tile.late small.st{color:#c62828}
+.wkh{grid-column:1/-1;font-size:14px;color:var(--mute);margin:8px 0 0}
+</style>
+ <section class="view" id="v-plan" hidden>
+  <div class="card panel">
+   <div class="plh">
+    <div><h3 id="plTitle">Lộ trình theo ngày</h3><p id="plSub"></p></div>
+    <label>Ngày bắt đầu lộ trình<br><input type="date" id="plStart" class="live"></label>
+   </div>
+   <div class="tiles" id="tiles"></div>
+  </div>
+ </section>
+
+ <section class="view" id="v-progress" hidden>
+  <div class="pg">
+   <div class="card panel">
+    <h3>Tổng quan</h3>
+    <div class="kpis">
+     <div class="kpi"><b id="kNew">0</b><span>chưa học (đã mở)</span></div>
+     <div class="kpi"><b id="kLearn">0</b><span>đang học</span></div>
+     <div class="kpi"><b id="kKnown">0</b><span>đã thuộc (≥ 21 ngày)</span></div>
+     <div class="kpi"><b id="kWrong">0</b><span>từ từng chọn “Lại”</span></div>
+    </div>
+    <div class="stackbar" id="kBar"></div>
+    <div class="legend"><span><i style="background:var(--good)"></i>Đã thuộc</span><span><i style="background:#7d95ff"></i>Đang học</span><span><i style="background:var(--soft);outline:1px solid var(--line)"></i>Chưa học</span><span id="kGoal"></span></div>
+   </div>
+   <div class="card panel">
+    <h3>Số thẻ đã ôn mỗi ngày (14 ngày qua)</h3>
+    <div class="cols" id="chRev"></div>
+    <p class="empty" id="revNote"></p>
+   </div>
+   <div class="card panel">
+    <h3>Số thẻ đến hạn 7 ngày tới</h3>
+    <div class="cols" id="chDue"></div>
+   </div>
+   <div class="card panel">
+    <h3>Từ hay sai</h3>
+    <div class="inline" style="margin-bottom:8px"><button class="btn pri" type="button" id="drillWrong">Ôn các từ này ngay</button></div>
+    <div id="wrongList"></div>
+   </div>
+   <div class="card panel">
+    <h3>Tiến độ theo tuần trong sách</h3>
+    <div id="weekBars"></div>
+   </div>
+   <div class="card panel">
+    <h3>Các ngày đã học (10 tuần gần nhất)</h3>
+    <div class="days" id="daysP" style="margin:0"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="view" id="v-list" hidden>
+  <div class="card panel">
+   <div class="filters">
+    <input id="q" type="search" placeholder="Tìm từ hoặc nghĩa…" aria-label="Tìm từ">
+    <select id="fWeek" aria-label="Lọc theo tuần"></select>
+    <select id="fState" aria-label="Lọc theo trạng thái">
+     <option value="">Mọi trạng thái</option><option value="new">Mới</option><option value="learn">Đang học</option><option value="due">Đến hạn</option><option value="known">Đã thuộc</option><option value="custom">Từ tự thêm</option><option value="wrong">Từng sai</option>
+    </select>
+   </div>
+   <p id="count"></p>
+   <div id="rows"></div>
+   <button class="btn" id="moreRows" type="button" hidden>Hiện thêm</button>
+  </div>
+ </section>
+
+<style>
+form{display:grid;gap:14px;max-width:640px}
+label{display:grid;gap:6px;font-weight:500;font-size:15px}
+label small{font-weight:400;color:var(--mute)}
+form input,form textarea,form select,.set input,.set select,.set textarea{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:16px;font-weight:400}
+textarea{resize:vertical}
+.ok{color:var(--good);font-size:14px;min-height:1.5em;margin:0}
+.set{display:grid;gap:18px;max-width:640px}
+.set h3{margin:10px 0 0;font-size:18px}
+.set p{margin:0;color:var(--mute);font-size:14px}
+.inline{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+ <section class="view" id="v-add" hidden>
+  <div class="card panel">
+   <form id="addForm">
+    <p style="margin:0;color:var(--mute)">Sách cho khoảng 830 từ; phần còn lại để đạt 4.500 từ là từ bạn tự gặp khi làm đề. Mỗi từ, hãy viết một câu về chính bạn.</p>
+    <label>Từ / cụm từ tiếng Anh<input id="aE" required autocomplete="off"></label>
+    <label>Nghĩa tiếng Việt<input id="aV" required autocomplete="off"></label>
+    <label>Câu ví dụ <small>nên là câu về chính bạn</small><textarea id="aX" rows="2"></textarea></label>
+    <label>Chủ đề <small>không bắt buộc</small><input id="aT" autocomplete="off" placeholder="Ví dụ: Cambridge 15 Test 1"></label>
+    <div class="inline"><button class="btn pri" type="submit">Thêm thẻ</button></div>
+    <p class="ok" id="addOk"></p>
+   </form>
+  </div>
+ </section>
+
+ <section class="view" id="v-settings" hidden>
+  <div class="card panel">
+   <div class="set">
+    <label hidden>Tuần hiện tại trong sách <small>Từ mới được lấy từ tuần 1 đến tuần này, theo thứ tự.</small><select id="sWeek" class="live"></select></label>
+    <label>Số từ mới mỗi ngày <small>Sách khuyên 80–100 từ/tuần, tức khoảng 15 từ/ngày. Áp dụng cho chế độ "Theo lịch"; Lộ trình luôn chia 15 từ mỗi ngày.</small><input id="sPer" class="live" type="number" min="0" max="60" step="1"></label>
+    <label>Chiều thẻ<select id="sDir" class="live"><option value="ev">Anh → Việt</option><option value="ve">Việt → Anh</option><option value="mix">Trộn cả hai</option></select></label>
+    <label>Giọng đọc<select id="sVoice" class="live"><option value="en-GB">Anh – Anh</option><option value="en-US">Anh – Mỹ</option></select></label>
+    <h3>Sao lưu</h3>
+    <p id="saveWhere">Tiến độ được lưu vào tài khoản của bạn, mở trên điện thoại hay máy tính đều thấy.</p>
+    <div class="inline"><button class="btn" type="button" id="copyBk">Sao chép dữ liệu sao lưu</button></div>
+    <label>Khôi phục từ bản sao lưu <small>Dán nội dung đã sao chép vào đây.</small><textarea id="bkIn" rows="3"></textarea></label>
+    <div class="inline"><button class="btn" type="button" id="doImport">Khôi phục</button></div>
+    <p class="ok" id="setOk"></p>
+   </div>
+  </div>
+ </section>
+</main>
+
+<style>
+#pop{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(5,10,30,.55)}
+#pop[hidden]{display:none}
+#popCard{width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:24px clamp(18px,4vw,36px);position:relative;display:grid;gap:10px;animation:pin .18s ease-out}
+@keyframes pin{from{transform:translateY(12px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+#popX{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;line-height:1}
+#popSay{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--good);display:grid;place-items:center}
+#popE{font-size:clamp(28px,6vw,44px);font-weight:700;line-height:1.1;overflow-wrap:anywhere;margin:0}
+.ph{display:flex;gap:12px;align-items:center;margin-top:8px}
+#popIpa{color:var(--mute)}
+#popBack{border-top:2px dashed var(--line);padding-top:14px;display:grid;gap:8px}
+#popBack[hidden]{display:none}
+#popVi{font-size:24px;font-weight:500}
+#popFlip{min-height:52px;border:0;border-radius:14px;background:var(--good);color:#fff;font-weight:500;font-size:17px}
+#popFlip[hidden]{display:none}
+#popGrades{margin-top:4px}
+#popOk{color:var(--good);font-size:14px;margin:0;min-height:1.2em}
+</style>
+<div id="pop" hidden>
+ <div class="card" id="popCard" role="dialog" aria-modal="true" aria-labelledby="popE">
+  <button type="button" id="popX" aria-label="Đóng">×</button>
+  <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip" id="popTopic"></span><span class="chip" id="popState"></span></div>
+  <div class="ph"><h2 id="popE"></h2><button type="button" id="popSay" aria-label="Nghe phát âm"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button></div>
+  <div id="popIpa"></div>
+  <button type="button" id="popFlip">Lật thẻ</button>
+  <div id="popBack" hidden>
+   <div id="popVi"></div>
+   <div id="popEx" style="font-style:italic;color:var(--mute)"></div>
+   <div id="popCol"></div>
+   <div id="popSen"></div>
+   <div class="grades" id="popGrades">
+    <button type="button" data-g="1"><b>Lại</b><small id="pp1">xem lại sau</small></button>
+    <button type="button" data-g="2"><b>Khó</b><small id="pp2"></small></button>
+    <button type="button" data-g="3"><b>Được</b><small id="pp3"></small></button>
+    <button type="button" data-g="4"><b>Dễ</b><small id="pp4"></small></button>
+   </div>
+  </div>
+  <p id="popOk"></p>
+ </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d+n);return ymd(t)};
+const LS='ielts-vocab-v1';
+
+let words=[];                 // book cards
+let stories=[];               // day stories
+const prog=new Map();         // id -> state {id,due,ivl,ease,reps,lapses,f,u}
+const custom=new Map();       // id -> {id,e,vi,ex,t,w,custom:1,u}
+let settings={week:1,per:15,dir:'ev',voice:'en-GB',days:[],extra:{},u:0};
+let col=null,dbOk=false;
+
+/* ---------- local cache ---------- */
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({p:[...prog.values()],c:[...custom.values()],s:settings}))}catch(e){}}
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(!o)return;o.p?.forEach(x=>prog.set(x.id,x));o.c?.forEach(x=>custom.set(x.id,x));if(o.s)settings={...settings,...o.s}}catch(e){}}
+
+/* ---------- db sync ---------- */
+function put(id,obj){
+  saveLocal();
+  if(dbOk&&col){try{col.doc(id).set(obj).catch(()=>setSync('Lỗi lưu lên tài khoản, đã lưu tạm trên trình duyệt'))}catch(e){}}
+}
+function setSync(t){$('sync').textContent=t}
+async function connect(){
+  setSync('Đang đồng bộ…');
+  const timer=setTimeout(()=>{if(!dbOk){setSync('Chưa kết nối được tài khoản, đang lưu trên trình duyệt này');$('saveWhere').textContent='Chưa kết nối được tài khoản: tiến độ chỉ lưu trên trình duyệt này. Hãy sao lưu thường xuyên.'}},10000);
+  try{
+    const db=await window.claude?.use?.('db');const user=await window.claude?.use?.('user');
+    if(!db||!user)throw 0;
+    const uid=await user.id();
+    col=db.collection('data/users/'+uid);
+    let first=true;
+    col.onSnapshot(snap=>{
+      if(snap.metadata?.fromCache&&first)return;
+      clearTimeout(timer);dbOk=true;setSync('Đã đồng bộ với tài khoản');
+      const srv=new Map();const push=[];
+      for(const d of snap.docs){
+        const v=d.data();const id=v.id||d.id;srv.set(id,v.u||0);
+        if(id==='_settings'){if((v.u||0)>=(settings.u||0))settings={...settings,...v};else push.push('_settings');continue}
+        if(v.deleted){custom.delete(id);prog.delete(id);continue}
+        const map=v.custom?custom:prog;const cur=map.get(id);
+        if(!cur||(v.u||0)>=(cur.u||0))map.set(id,{...v,id});else push.push(id);
+      }
+      const wasFirst=first;
+      if(first){ // push local items the server lacks or has older (studied while offline)
+        first=false;
+        for(const m of[prog,custom])for(const v of m.values())if(!srv.has(v.id)||push.includes(v.id))put(v.id,v);
+        if(settings.u&&(!srv.has('_settings')||push.includes('_settings')))put('_settings',{...settings,id:'_settings'});
+      }
+      saveLocal();refresh(wasFirst);
+    },()=>{setSync('Không đọc được dữ liệu tài khoản, đang lưu trên trình duyệt')});
+  }catch(e){clearTimeout(timer);setSync('Đang lưu trên trình duyệt này');$('saveWhere').textContent='Không kết nối được tài khoản: tiến độ chỉ lưu trên trình duyệt này. Hãy sao lưu thường xuyên.'}
+}
+function saveSettings(){settings.u=Date.now();put('_settings',{...settings,id:'_settings'})}
+
+/* ---------- scheduling ---------- */
+const allCards=()=>words.concat([...custom.values()]);
+const byId=id=>custom.get(id)||words.find(w=>w.id===id);
+function status(c){const s=prog.get(c.id);if(!s)return'new';if(s.due<=today())return'due';return s.ivl>=21?'known':'learn'}
+function next(s,g){
+  s=s?{...s}:{ivl:0,ease:2.5,reps:0,lapses:0,f:today()};
+  const t=today();
+  if(g===1){if(s.ivl>0)s.lapses++;s.wrong=(s.wrong||0)+1;s.lw=t;s.ease=Math.max(1.3,s.ease-.2);s.ivl=0;s.due=t;s.again=1}
+  else if(s.ivl===0){ // learning
+    if(g===2){s.due=t;s.again=1}
+    else{s.ivl=g===3?1:4;s.due=addDays(t,s.ivl);s.again=0;if(g===4)s.ease+=.15}
+  }else{
+    if(g===2){s.ivl=Math.max(s.ivl+1,Math.round(s.ivl*1.2));s.ease=Math.max(1.3,s.ease-.15)}
+    if(g===3)s.ivl=Math.max(s.ivl+1,Math.round(s.ivl*s.ease));
+    if(g===4){const gI=Math.max(s.ivl+1,Math.round(s.ivl*s.ease));s.ivl=Math.max(gI+1,Math.round(s.ivl*s.ease*1.3));s.ease+=.15}
+    s.ivl=Math.min(s.ivl,365);s.due=addDays(t,s.ivl);s.again=0;
+  }
+  s.reps++;s.u=Date.now();return s;
+}
+const label=s=>{if(s.again)return s.ivl===0&&s.due===today()?'hôm nay':'';const n=s.ivl;return n<30?n+' ngày':n<365?Math.round(n/30)+' tháng':'1 năm'};
+
+let queue=[],cur=null,flipped=false,dirNow='ev';
+function newToday(){let n=0;const t=today();for(const s of prog.values())if(s.f===t)n++;return n}
+const wrongN=s=>s?(s.wrong??s.lapses??0):0;
+function pool(){
+  const m=settings.mode||'sched';
+  if(m==='week')return allCards().filter(c=>!c.custom&&c.w===(settings.modeWeek||settings.week));
+  if(m==='custom')return [...custom.values()];
+  return allCards();
+}
+function buildQueue(){
+  const t=today();
+  if(settings.mode==='wrong'){
+    queue=allCards().filter(c=>wrongN(prog.get(c.id))>0).sort((a,b)=>wrongN(prog.get(b.id))-wrongN(prog.get(a.id))).slice(0,40).map(c=>c.id);
+    if(drillDone)queue=queue.filter(id=>!drillDone.has(id));
+    return;
+  }
+  if(settings.mode==='catchup'){
+    const dueR=allCards().filter(c=>{const s=prog.get(c.id);return s&&s.due<=t}).map(c=>c.id);
+    const bl=backlog();
+    queue=dueR.concat(bl).filter((id,i,a)=>a.indexOf(id)===i&&!(dayDone&&dayDone.has(id)));
+    return;
+  }
+  if(settings.mode==='day'){
+    const ids=planDays()[(settings.modeDay||todayIdx())-1]||[];
+    const pending=ids.filter(id=>{const s=prog.get(id);return !s||s.due<=t});
+    queue=(pending.length?pending:ids).filter(id=>!(dayDone&&dayDone.has(id)));
+    return;
+  }
+  const P=pool();
+  const due=P.filter(c=>{const s=prog.get(c.id);return s&&s.due<=t}).sort((a,b)=>{const x=prog.get(a.id),y=prog.get(b.id);return (x.again||0)-(y.again||0)||x.due.localeCompare(y.due)});
+  const quota=Math.max(0,settings.per+(settings.extra?.[t]||0)-newToday());
+  const op=openedSet();const fresh=P.filter(c=>!prog.has(c.id)&&(c.custom||settings.mode==='week'||op.has(c.id))).slice(0,quota);
+  const q=[];let i=0,j=0;
+  while(i<due.length||j<fresh.length){ // 3 reviews then 1 new
+    for(let k=0;k<3&&i<due.length;k++)q.push(due[i++].id);
+    if(j<fresh.length)q.push(fresh[j++].id);
+  }
+  queue=q;
+}
+function stats(){
+  const t=today();let due=0,known=0;
+  for(const c of allCards()){const s=prog.get(c.id);if(!s)continue;if(s.due<=t)due++;if(s.ivl>=21)known++}
+  const quota=Math.max(0,settings.per+(settings.extra?.[t]||0)-newToday());
+  const op=openedSet();const avail=allCards().filter(c=>!prog.has(c.id)&&(c.custom||op.has(c.id))).length;
+  $('sDue').textContent=due;$('sNew').textContent=Math.min(quota,avail);
+  $('sKnown').textContent=known.toLocaleString('vi-VN');
+  $('sKnownL').textContent='đã thuộc · '+prog.size.toLocaleString('vi-VN')+' đã học';
+  // streak
+  const set=new Set(settings.days||[]);let st=0,d=t;if(!set.has(d))d=addDays(d,-1);while(set.has(d)){st++;d=addDays(d,-1)}
+  $('sStreak').textContent=st;
+}
+let drillDone=null,dayDone=null;
+function logRev(){const t=today();settings.log=settings.log||{};settings.log[t]=(settings.log[t]||0)+1;const keys=Object.keys(settings.log).sort();while(keys.length>120)delete settings.log[keys.shift()];settings.days=settings.days||[];if(!settings.days.includes(t)){settings.days.push(t);settings.days=settings.days.slice(-400)}saveSettings()}
+function markDay(){const t=today();settings.days=settings.days||[];if(!settings.days.includes(t)){settings.days.push(t);settings.days=settings.days.slice(-400);saveSettings()}}
+
+/* ---------- study view ---------- */
+function speak(txt){try{const u=new SpeechSynthesisUtterance(txt);u.lang=settings.voice;const v=speechSynthesis.getVoices().find(v=>v.lang===settings.voice)||speechSynthesis.getVoices().find(v=>v.lang.startsWith('en'));if(v)u.voice=v;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+if(!('speechSynthesis' in window))$('say').hidden=true;
+function show(){
+  stats();renderToday();renderStory();renderLag();$('skipBtn').parentNode.hidden=!queue.length;
+  if(!queue.length){cur=null;$('flash').hidden=true;$('showBtn').hidden=true;$('grades').hidden=true;$('done').hidden=false;drawDays();
+    const op=openedSet();const left=allCards().filter(c=>!prog.has(c.id)&&(c.custom||op.has(c.id))).length;
+    $('doneTxt').textContent=left?'Quay lại ngày mai để ôn tiếp. Còn '+left+' từ mới trong các tuần đã mở.':'Bạn đã học hết từ mới tính đến hôm nay trong lộ trình. Ngày mai sẽ có bộ từ mới, hoặc vào tab Lộ trình để học trước.';
+    $('moreNew').hidden=!left||settings.mode==='wrong';
+    if(settings.mode==='day')$('doneTxt').textContent='Xong bộ từ Ngày '+(settings.modeDay||todayIdx())+'. Mở tab Lộ trình để chọn ngày khác, hoặc chọn “Theo lịch” để ôn các thẻ đến hạn.';
+    if(settings.mode==='day'||settings.mode==='catchup')$('moreNew').hidden=true;
+    if(settings.mode==='catchup')$('doneTxt').textContent='Đã học bù xong các ngày trước. Chọn “Theo lịch” hoặc bộ từ của hôm nay để học tiếp.';
+    if(settings.mode==='wrong')$('doneTxt').textContent='Bạn đã ôn hết các từ hay sai. Từ nào chọn “Được” hoặc “Dễ” sẽ rời khỏi lượt này.';
+    return}
+  $('done').hidden=true;$('flash').hidden=false;
+  cur=byId(queue[0]);if(!cur){queue.shift();return show()}
+  dirNow=settings.dir==='mix'?(Math.random()<.5?'ev':'ve'):settings.dir;
+  const s=prog.get(cur.id);
+  $('mTopic').textContent=(cur.custom?'Từ tự thêm':'Tuần '+cur.w)+(cur.t?' · '+cur.t:'');
+  $('mState').textContent=!s?'Mới':s.ivl===0?'Đang học':'Ôn lại';$('mState').className='chip'+(!s?' new':'');
+  $('front').textContent=dirNow==='ev'?cur.e:cur.vi;
+  $('ipa').textContent=dirNow==='ev'?(cur.ipa||''):'';
+  $('bMean').textContent=dirNow==='ev'?cur.vi:cur.e+(cur.ipa?'  '+cur.ipa:'');
+  $('bEx').textContent=cur.ex?'Trong sách: '+cur.ex:'';$('bNote').textContent=cur.note||'';
+  $('bCol').innerHTML=cur.col?.length?'<div class="lab">Cụm từ hay đi kèm</div><div class="cols2">'+cur.col.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'';
+  $('bSen').innerHTML=cur.s?'<div class="lab">Câu ví dụ</div><div class="sen"><button type="button" class="mini" id="sayS" aria-label="Nghe câu ví dụ"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 9v6h4l5 4V5L8 9H4z\" fill=\"currentColor\"/><path d=\"M16 9a4 4 0 0 1 0 6\"/></svg></button><div><p>'+esc(cur.s)+'</p><p class="vi">'+esc(cur.sv||'')+'</p></div></div>':'';
+  flipped=false;$('back').hidden=true;$('hint').hidden=false;$('showBtn').hidden=false;$('grades').hidden=true;
+  for(const g of[2,3,4])$('p'+g).textContent=label(next(s,g))||'';
+}
+function flip(){if(!cur||flipped)return;flipped=true;$('back').hidden=false;$('hint').hidden=true;$('showBtn').hidden=true;$('grades').hidden=false;if(dirNow==='ve')speak(cur.e)}
+function grade(g){
+  if(!cur||!flipped)return;
+  try{gradeInner(g)}catch(e){setSync('Lỗi khi lưu: '+(e&&e.message||e));queue.shift();show()}
+}
+function skip(){if(!cur)return;queue.shift();if(queue.length)queue.push(cur.id);show()}
+$('skipBtn').addEventListener('click',skip);
+function gradeInner(g){
+  const s=next(prog.get(cur.id),g);s.id=cur.id;prog.set(cur.id,s);put(cur.id,s);logRev();
+  if(settings.mode==='wrong'&&g>=3){drillDone=drillDone||new Set();drillDone.add(cur.id)}
+  if((settings.mode==='day'||settings.mode==='catchup')&&!s.again){dayDone=dayDone||new Set();dayDone.add(cur.id)}
+  if(!settings.start){settings.start=planStart()}
+  queue.shift();
+  if(s.again)queue.splice(Math.min(queue.length,g===1?3:6),0,cur.id);
+  show();
+}
+$('flash').addEventListener('click',e=>{if(e.target.closest('#say'))return;flip()});
+$('say').addEventListener('click',()=>cur&&speak(cur.e));
+$('back').addEventListener('click',e=>{if(e.target.closest('#sayS')&&cur)speak(cur.s)});
+$('showBtn').addEventListener('click',flip);
+$('grades').addEventListener('click',e=>{const b=e.target.closest('button');if(b)grade(+b.dataset.g)});
+document.addEventListener('keydown',e=>{
+  if(view!=='study'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();flipped?grade(3):flip()}
+  else if('1234'.includes(e.key)&&e.key.length===1)grade(+e.key);
+  else if(e.key==='p'||e.key==='P'){cur&&speak(cur.e)}
+  else if(e.key==='ArrowRight'){skip()}
+});
+$('moreNew').addEventListener('click',()=>{const t=today();settings.extra={[t]:(settings.extra?.[t]||0)+10};saveSettings();buildQueue();show()});
+function drawDays(){const set=new Set(settings.days||[]);const t=today();let h='';for(let i=69;i>=0;i--){const d=addDays(t,-i);h+='<i class="'+(set.has(d)?'on':'')+(i===0?' today':'')+'" title="'+d+'"></i>'}$('days').innerHTML=h}
+
+/* ---------- day plan ---------- */
+const dParse=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)};
+const dDiff=(a,b)=>Math.round((dParse(b)-dParse(a))/864e5);
+function planDays(){
+  const size=15,out=[];
+  const b=words.map(w=>w.id),c=[...custom.values()].sort((a,b)=>a.u-b.u).map(x=>x.id);
+  for(let i=0;i<b.length;i+=size)out.push(b.slice(i,i+size));
+  for(let i=0;i<c.length;i+=size)out.push(c.slice(i,i+size));
+  return out;
+}
+function planStart(){
+  if(settings.start)return settings.start;
+  let f=null;for(const s of prog.values())if(s.f&&(!f||s.f<f))f=s.f;
+  return f||today();
+}
+const todayIdx=()=>Math.max(1,dDiff(planStart(),today())+1);
+function bookDays(){const b=words.map(w=>w.id),o=[];for(let i=0;i<b.length;i+=15)o.push(b.slice(i,i+15));return o}
+function openedSet(){return new Set(bookDays().slice(0,todayIdx()).flat())}
+function backlog(){return bookDays().slice(0,todayIdx()-1).flat().filter(id=>!prog.has(id))}
+function firstOpenDay(){const d=bookDays(),ti=Math.min(todayIdx(),d.length);for(let i=0;i<ti;i++)if(d[i].some(id=>!prog.has(id)))return i+1;return ti}
+function renderPlan(){
+  const days=planDays(),ti=todayIdx(),st=planStart();
+  $('plStart').value=st;
+  const learned=id=>prog.has(id);
+  let lateCount=0;
+  const tiles=days.map((ids,i)=>{const n=i+1,k=ids.filter(learned).length,date=addDays(st,i);
+    const first=byId(ids[0]),wk=first&&!first.custom?'Tuần '+first.w:'Từ tự thêm';
+    const done=k===ids.length,late=n<ti&&!done;if(late)lateCount++;
+    const cls='tile'+(n===ti?' today':'')+(done?' done':'')+(late?' late':'');
+    const stt=done?'Đã học xong':late?'Còn '+(ids.length-k)+' từ chưa học':n===ti?'Hôm nay · '+k+'/'+ids.length+' đã học':k?k+'/'+ids.length+' đã học':'Chưa học';
+    return '<button type="button" class="'+cls+'" data-day="'+n+'"><b>Ngày '+n+'</b><small>'+fmt(date)+' · '+esc(wk)+' · '+ids.length+' từ</small><span class="tr"><i style="width:'+(k/ids.length*100)+'%"></i></span><small class="st">'+stt+(stories[i]?' · có truyện':'')+'</small></button>'});
+  $('tiles').innerHTML=tiles.join('');
+  $('plTitle').textContent='Hôm nay là Ngày '+Math.min(ti,days.length)+' / '+days.length;
+  $('plSub').textContent='Mỗi ngày 15 từ theo thứ tự trong sách, kèm một câu chuyện ngắn dùng các từ đó'+(lateCount?' · '+lateCount+' ngày trước còn từ chưa học':'')+'. Bấm vào một ngày để học bộ từ của ngày đó.';
+}
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;
+  settings.mode='day';settings.modeDay=+b.dataset.day;settings.modeDate=today();dayDone=null;if(!settings.start)settings.start=planStart();saveSettings();syncModeUI();buildQueue();show();
+  document.querySelector('nav button[data-v=study]').click();scrollTo({top:0})});
+$('plStart').addEventListener('change',e=>{if(!e.target.value)return;settings.start=e.target.value;saveSettings();renderPlan()});
+$('modeDay').addEventListener('change',e=>{settings.modeDay=+e.target.value;settings.modeDate=today();dayDone=null;saveSettings();buildQueue();show()});
+
+/* ---------- jump to a card ---------- */
+function jump(id){
+  if(!byId(id))return;
+  queue=queue.filter(x=>x!==id);queue.unshift(id);show();
+  $('flash').scrollIntoView({behavior:'smooth',block:'center'});$('flash').focus({preventScroll:true});
+}
+$('tList').addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(b)openPop(b.dataset.jump)});
+
+/* ---------- popup flashcard ---------- */
+let pc=null,pFlip=false,lastFocus=null;
+function openPop(id){
+  pc=byId(id);if(!pc)return;pFlip=false;lastFocus=document.activeElement;
+  const s=prog.get(id);
+  $('popTopic').textContent=(pc.custom?'Từ tự thêm':'Tuần '+pc.w)+(pc.t?' · '+pc.t:'');
+  $('popState').textContent=!s?'Mới':s.ivl===0?'Đang học':s.ivl>=21?'Đã thuộc':'Đang ôn';
+  $('popE').textContent=pc.e;$('popIpa').textContent=pc.ipa||'';
+  $('popVi').textContent=pc.vi;$('popEx').textContent=pc.ex?'Trong sách: '+pc.ex:'';
+  $('popCol').innerHTML=pc.col?.length?'<div class="lab">Cụm từ hay đi kèm</div><div class="cols2">'+pc.col.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'';
+  $('popSen').innerHTML=pc.s?'<div class="lab">Câu ví dụ</div><div class="sen"><button type="button" class="mini" id="popSayS" aria-label="Nghe câu ví dụ">'+$('popSay').innerHTML+'</button><div><p>'+esc(pc.s)+'</p><p class="vi">'+esc(pc.sv||'')+'</p></div></div>':'';
+  for(const g of[2,3,4])$('pp'+g).textContent=label(next(s,g))||'';
+  $('popBack').hidden=true;$('popFlip').hidden=false;$('popOk').textContent='';
+  $('pop').hidden=false;$('popFlip').focus();
+}
+function closePop(){$('pop').hidden=true;pc=null;try{lastFocus?.focus()}catch(e){}}
+function popFlip(){if(!pc||pFlip)return;pFlip=true;$('popBack').hidden=false;$('popFlip').hidden=true}
+function popGrade(g){
+  if(!pc||!pFlip)return;
+  try{
+    const s=next(prog.get(pc.id),g);s.id=pc.id;prog.set(pc.id,s);put(pc.id,s);logRev();
+    if(!s.again){queue=queue.filter(x=>x!==pc.id);dayDone=dayDone||new Set();dayDone.add(pc.id)}
+    const w=pc.e;closePop();
+    if(!flipped||cur?.id===w)show();else stats();
+    if(view==='list')renderList();
+  }catch(e){$('popOk').textContent='Lỗi khi lưu: '+(e&&e.message||e)}
+}
+$('popX').addEventListener('click',closePop);
+$('pop').addEventListener('click',e=>{if(e.target.id==='pop')closePop()});
+$('popFlip').addEventListener('click',popFlip);
+$('popSay').addEventListener('click',()=>pc&&speak(pc.e));
+$('popSen').addEventListener('click',e=>{if(e.target.closest('#popSayS')&&pc)speak(pc.s)});
+$('popGrades').addEventListener('click',e=>{const b=e.target.closest('button');if(b)popGrade(+b.dataset.g)});
+document.addEventListener('keydown',e=>{
+  if($('pop').hidden)return;
+  e.stopImmediatePropagation();
+  if(e.key==='Escape')closePop();
+  else if(e.key===' '||e.key==='Enter'){if(e.target.tagName!=='BUTTON'||!pFlip){e.preventDefault();pFlip?popGrade(3):popFlip()}}
+  else if('1234'.includes(e.key)&&e.key.length===1)popGrade(+e.key);
+  else if(e.key==='p'||e.key==='P')pc&&speak(pc.e);
+},true);
+
+/* ---------- lag banner ---------- */
+function renderLag(){
+  const n=backlog().length;const on=n>0&&settings.mode!=='catchup';
+  $('lagBox').hidden=!on;if(on)$('lagTxt').textContent='Bạn còn '+n+' từ của các ngày trước trong lộ trình chưa học.';
+}
+$('lagBtn').addEventListener('click',()=>{settings.mode='catchup';dayDone=null;saveSettings();syncModeUI();buildQueue();show()});
+
+/* ---------- story ---------- */
+let stOpen=false;
+function renderStory(){
+  const show=settings.mode==='day';const st=show?stories[(settings.modeDay||todayIdx())-1]:null;
+  $('storyBox').hidden=!st;if(!st)return;
+  $('stTitle').textContent='Câu chuyện Ngày '+st.d+': '+st.t;
+  $('stEn').innerHTML=esc(st.en).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  $('stVi').textContent=st.vi;$('stVi').hidden=!stOpen;$('stTr').textContent=stOpen?'Ẩn bản dịch':'Xem bản dịch';
+}
+$('stTr').addEventListener('click',()=>{stOpen=!stOpen;renderStory()});
+$('stSay').addEventListener('click',()=>{const st=stories[(settings.modeDay||todayIdx())-1];if(st)speak(st.en.replace(/\*\*/g,''))});
+
+/* ---------- today list ---------- */
+function renderToday(){
+  const t=today();
+  $('tCount').textContent='· còn '+queue.length+' thẻ';
+  if(!queue.length){$('tList').innerHTML='<p class="empty">Không còn thẻ nào trong lượt này.</p>';return}
+  $('tList').innerHTML=queue.slice(0,60).map((id,i)=>{const c=byId(id);if(!c)return'';const s=prog.get(id);
+    const tag=!s?'<span class="tag n">Mới</span>':s.due>today()?'<span class="tag">Ôn thêm</span>':wrongN(s)>0&&s.lw?'<span class="tag w">Từng sai</span>':'<span class="tag">Ôn lại</span>';
+    return '<button type="button" data-jump="'+esc(id)+'" class="ti'+(i===0?' cur':'')+'">'+tag+'<span>'+esc(c.e)+'</span><span class="vi">'+esc(c.vi)+'</span></button>'}).join('')
+    +(queue.length>60?'<p class="empty">… và '+(queue.length-60)+' thẻ nữa</p>':'');
+}
+function rollDay(){
+  if(settings.mode==='day'&&settings.modeDate!==today()){settings.modeDay=firstOpenDay();settings.modeDate=today();dayDone=null;saveSettings()}
+}
+function syncModeUI(){
+  $('mode').value=settings.mode||'sched';
+  $('modeWeek').hidden=(settings.mode!=='week');
+  $('modeWeek').value=settings.modeWeek||settings.week;
+  const nd=planDays().length;if($('modeDay').options.length!==nd)$('modeDay').innerHTML=Array.from({length:nd},(_,i)=>'<option value="'+(i+1)+'">Ngày '+(i+1)+'</option>').join('');
+  $('modeDay').hidden=(settings.mode!=='day');$('modeDay').value=settings.modeDay||todayIdx();
+}
+$('mode').addEventListener('change',e=>{settings.mode=e.target.value;dayDone=null;if(settings.mode==='day'){settings.modeDay=firstOpenDay();settings.modeDate=today()}if(settings.mode==='week'&&!settings.modeWeek)settings.modeWeek=settings.week;drillDone=null;saveSettings();syncModeUI();buildQueue();show()});
+$('modeWeek').addEventListener('change',e=>{settings.modeWeek=+e.target.value;saveSettings();buildQueue();show()});
+
+/* ---------- progress view ---------- */
+function renderProgress(){
+  const t=today();let nNew=0,nLearn=0,nKnown=0;
+  const op=openedSet();const opened=allCards().filter(c=>c.custom||op.has(c.id));
+  for(const c of opened){const s=prog.get(c.id);if(!s)nNew++;else if(s.ivl>=21)nKnown++;else nLearn++}
+  for(const c of allCards())if(!(c.custom||op.has(c.id))&&prog.has(c.id)){const s=prog.get(c.id);s.ivl>=21?nKnown++:nLearn++}
+  const wr=allCards().filter(c=>wrongN(prog.get(c.id))>0).sort((a,b)=>wrongN(prog.get(b.id))-wrongN(prog.get(a.id)));
+  $('kNew').textContent=nNew;$('kLearn').textContent=nLearn;$('kKnown').textContent=nKnown;$('kWrong').textContent=wr.length;
+  const tot=Math.max(1,nNew+nLearn+nKnown);
+  $('kBar').innerHTML='<i style="width:'+(nKnown/tot*100)+'%;background:var(--good)"></i><i style="width:'+(nLearn/tot*100)+'%;background:#7d95ff"></i>';
+  $('kGoal').textContent='Mục tiêu sách: 4.500 từ · bạn đã học '+(nLearn+nKnown).toLocaleString('vi-VN')+' ('+((nLearn+nKnown)/45).toFixed(1)+'%)';
+  // reviews per day
+  const log=settings.log||{};const days=[...Array(14)].map((_,i)=>addDays(t,i-13));const mx=Math.max(1,...days.map(d=>log[d]||0));
+  $('chRev').innerHTML=days.map(d=>{const n=log[d]||0;return '<div class="'+(d===t?'t':'')+'" title="'+d+'"><span>'+(n||'')+'</span><i style="height:'+(n/mx*90)+'%"></i><span>'+d.slice(8)+'</span></div>'}).join('');
+  $('revNote').textContent=Object.keys(log).length?'':'Số liệu bắt đầu được ghi từ hôm nay.';
+  // due forecast
+  const fd=[...Array(7)].map((_,i)=>addDays(t,i));const cnt=fd.map((d,i)=>{let n=0;for(const s of prog.values())if(i===0?s.due<=d:s.due===d)n++;return n});const m2=Math.max(1,...cnt);
+  const wd=['CN','T2','T3','T4','T5','T6','T7'];
+  $('chDue').innerHTML=fd.map((d,i)=>{const [y,mo,dd]=d.split('-').map(Number);const w=new Date(y,mo-1,dd).getDay();return '<div class="'+(i===0?'t':'')+'"><span>'+cnt[i]+'</span><i style="height:'+(cnt[i]/m2*90)+'%"></i><span>'+(i===0?'Nay':wd[w])+'</span></div>'}).join('');
+  // wrong list
+  $('drillWrong').hidden=!wr.length;
+  $('wrongList').innerHTML=wr.length?wr.slice(0,50).map(c=>{const s=prog.get(c.id);return '<div class="wr"><b>'+esc(c.e)+'</b><span class="vi">'+esc(c.vi)+'</span><span class="n">sai '+wrongN(s)+' lần'+(s.lw?' · '+fmt(s.lw):'')+'</span></div>'}).join(''):'<p class="empty">Chưa có từ nào. Từ bạn chấm “Lại” sẽ hiện ở đây.</p>';
+  // per week
+  const ws=[...new Set(words.map(w=>w.w))];
+  $('weekBars').innerHTML=ws.map(w=>{const list=words.filter(x=>x.w===w);let k=0,l=0;for(const c of list){const s=prog.get(c.id);if(s)s.ivl>=21?k++:l++}
+    return '<div class="wk"><span>Tuần '+w+'</span><span class="tr"><i style="width:'+(k/list.length*100)+'%;background:var(--good)"></i><i style="width:'+(l/list.length*100)+'%;background:#7d95ff"></i></span><span>'+(k+l)+'/'+list.length+'</span></div>'}).join('');
+  // days
+  const set=new Set(settings.days||[]);let h='';for(let i=69;i>=0;i--){const d=addDays(t,-i);h+='<i class="'+(set.has(d)?'on':'')+(i===0?' today':'')+'" title="'+d+'"></i>'}$('daysP').innerHTML=h;
+}
+$('drillWrong').addEventListener('click',()=>{settings.mode='wrong';drillDone=null;saveSettings();syncModeUI();buildQueue();show();document.querySelector('nav button[data-v=study]').click()});
+
+/* ---------- list view ---------- */
+const stName={new:'Mới',learn:'Đang học',due:'Đến hạn',known:'Đã thuộc'};
+let shown=120,listRows=[];
+function fmt(d){const [y,m,dd]=d.split('-');return dd+'/'+m}
+function renderList(){
+  const q=$('q').value.trim().toLowerCase(),fw=$('fWeek').value,fs=$('fState').value;
+  listRows=allCards().filter(c=>{
+    if(fw&&String(c.w)!==fw)return false;
+    if(fs==='custom'){if(!c.custom)return false}else if(fs==='wrong'){if(!(wrongN(prog.get(c.id))>0))return false}else if(fs&&status(c)!==fs)return false;
+    return !q||c.e.toLowerCase().includes(q)||(c.vi||'').toLowerCase().includes(q);
+  });
+  $('count').textContent=listRows.length+' thẻ';
+  $('rows').innerHTML=listRows.slice(0,shown).map(c=>{const st=status(c),s=prog.get(c.id);
+    const lab=st==='learn'||st==='known'?stName[st]+' · '+fmt(s.due):stName[st];
+    return '<div class="row"><b data-open="'+esc(c.id)+'" title="Mở thẻ">'+esc(c.e)+'</b><span class="vi">'+esc(c.vi)+'</span><span class="st">'+esc(lab)+(c.custom?' <button class="x" data-del="'+esc(c.id)+'" type="button">Xóa</button>':'')+'</span></div>'}).join('');
+  $('moreRows').hidden=listRows.length<=shown;
+}
+$('q').addEventListener('input',()=>{shown=120;renderList()});
+$('fWeek').addEventListener('change',()=>{shown=120;renderList()});
+$('fState').addEventListener('change',()=>{shown=120;renderList()});
+$('moreRows').addEventListener('click',()=>{shown+=200;renderList()});
+let pendingDel=null;
+$('rows').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){openPop(o.dataset.open);return}
+  const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
+  if(pendingDel!==id){pendingDel=id;b.textContent='Nhấn lần nữa để xóa';return}
+  const c=custom.get(id);if(c){const v={id,custom:1,deleted:1,u:Date.now()};custom.delete(id);prog.delete(id);put(id,v)}
+  pendingDel=null;refresh()});
+addEventListener('claude:export',e=>e.detail.setRows('#rows',listRows.map(c=>({'Từ':c.e,'Nghĩa':c.vi,'Cụm từ đi kèm':(c.col||[]).join('; '),'Ví dụ':c.s||c.ex||'','Tuần':c.custom?'Tự thêm':c.w,'Trạng thái':stName[status(c)]}))));
+
+/* ---------- add view ---------- */
+$('addForm').addEventListener('submit',e=>{e.preventDefault();
+  const id='c-'+Date.now();const c={id,custom:1,e:$('aE').value.trim(),vi:$('aV').value.trim(),ex:$('aX').value.trim(),t:$('aT').value.trim(),w:settings.week,u:Date.now()};
+  if(!c.e||!c.vi)return;custom.set(id,c);put(id,c);
+  $('addOk').textContent='Đã thêm “'+c.e+'”. Thẻ sẽ xuất hiện trong phần từ mới.';
+  e.target.reset();$('aE').focus();buildQueue();refresh(false)});
+
+/* ---------- settings ---------- */
+const weeksWithWords=()=>[...new Set(words.map(w=>w.w))];
+function fillSettings(){
+  $('sWeek').innerHTML=Array.from({length:52},(_,i)=>{const n=words.filter(w=>w.w===i+1).length;return '<option value="'+(i+1)+'">Tuần '+(i+1)+(n?' ('+n+' từ)':'')+'</option>'}).join('');
+  $('modeWeek').innerHTML=weeksWithWords().map(w=>'<option value="'+w+'">Tuần '+w+'</option>').join('');
+  $('fWeek').innerHTML='<option value="">Mọi tuần</option>'+weeksWithWords().map(w=>'<option value="'+w+'">Tuần '+w+'</option>').join('');
+}
+function syncSettingsUI(){$('sWeek').value=settings.week;$('sPer').value=settings.per;$('sDir').value=settings.dir;$('sVoice').value=settings.voice}
+$('sWeek').addEventListener('change',e=>{settings.week=+e.target.value;saveSettings();buildQueue();refresh(false);ok('Đã chuyển sang tuần '+settings.week)});
+$('sPer').addEventListener('change',e=>{settings.per=Math.max(0,Math.min(60,Math.round(+e.target.value||0)));e.target.value=settings.per;saveSettings();buildQueue();refresh(false);ok('Đã lưu: '+settings.per+' từ mới mỗi ngày (áp dụng cho chế độ Theo lịch).')});
+$('sDir').addEventListener('change',e=>{settings.dir=e.target.value;saveSettings();if(cur)show();ok('Đã lưu chiều thẻ')});
+$('sVoice').addEventListener('change',e=>{settings.voice=e.target.value;saveSettings();speak('pronunciation');ok('Đã lưu giọng đọc')});
+function ok(t){$('setOk').textContent=t}
+$('copyBk').addEventListener('click',async()=>{const data=JSON.stringify({v:1,p:[...prog.values()],c:[...custom.values()],s:settings});
+  try{await navigator.clipboard.writeText(data);ok('Đã sao chép '+prog.size+' thẻ đã học và '+custom.size+' từ tự thêm. Hãy dán vào ghi chú hoặc email để giữ.')}
+  catch(e){$('bkIn').value=data;$('bkIn').select();ok('Không sao chép tự động được: dữ liệu đã nằm trong ô bên dưới, hãy chọn và sao chép.')}});
+$('doImport').addEventListener('click',()=>{
+  let o;try{o=JSON.parse($('bkIn').value)}catch(e){ok('Nội dung dán vào không đúng định dạng sao lưu.');return}
+  if(!o||!Array.isArray(o.p)){ok('Nội dung dán vào không đúng định dạng sao lưu.');return}
+  let n=0;const now=Date.now();
+  o.p.forEach(x=>{if(x&&x.id&&x.due){const cur=prog.get(x.id);if(!cur||(x.u||0)>(cur.u||0)){const v={...x,u:now};prog.set(x.id,v);put(x.id,v);n++}}});
+  (o.c||[]).forEach(x=>{if(x&&x.id&&x.e&&!custom.has(x.id)){const v={...x,custom:1,u:now};custom.set(x.id,v);put(x.id,v);n++}});
+  if(o.s){settings={...settings,...o.s};saveSettings();syncSettingsUI()}
+  $('bkIn').value='';ok('Đã khôi phục '+n+' mục.');buildQueue();refresh(false)});
+
+/* ---------- tabs ---------- */
+let view='study';
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+view);
+  if(view==='list')renderList();if(view==='settings')syncSettingsUI();if(view==='progress')renderProgress();if(view==='plan')renderPlan()});
+
+function refresh(rebuild=true){
+  if(settings.mode==='day'&&settings.modeDate!==today()){rollDay();rebuild=true;if(flipped)flipped=false}
+  if(rebuild&&(!cur||!flipped)){buildQueue();show()}else stats();
+  if(view==='list')renderList();if(view==='settings')syncSettingsUI();if(view==='progress')renderProgress();if(view==='plan')renderPlan();syncModeUI();
+}
+
+/* ---------- boot ---------- */
+loadLocal();
+Promise.all([fetch('words.json').then(r=>r.json()),fetch('stories.json').then(r=>r.json()).catch(()=>[])]).then(([d,st])=>{
+  words=d;stories=st;fillSettings();syncSettingsUI();rollDay();syncModeUI();buildQueue();show();connect();
+}).catch(()=>{setSync('Không tải được danh sách từ. Hãy tải lại trang.')});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#addForm input,#addForm textarea,#bkIn').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
