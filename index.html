@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ôn từ vựng IELTS</title>
@@ -42,7 +41,7 @@ nav button[aria-selected=true]{background:#fff;color:var(--band);font-weight:500
   <div class="stats">
    <div class="stat"><b id="sDue">–</b><span>thẻ đến hạn hôm nay</span></div>
    <div class="stat"><b id="sNew">–</b><span>từ mới còn lại hôm nay</span></div>
-   <div class="stat"><b id="sKnown">–</b><span id="sKnownL">đã thuộc / 4.500</span></div>
+   <div class="stat"><b id="sKnown">–</b><span id="sKnownL">đã thuộc / 5.000</span></div>
    <div class="stat"><b id="sStreak">–</b><span>ngày học liên tiếp</span></div>
   </div>
   <nav role="tablist">
@@ -321,7 +320,7 @@ textarea{resize:vertical}
  <section class="view" id="v-add" hidden>
   <div class="card panel">
    <form id="addForm">
-    <p style="margin:0;color:var(--mute)">Sách cho khoảng 830 từ; phần còn lại để đạt 4.500 từ là từ bạn tự gặp khi làm đề. Mỗi từ, hãy viết một câu về chính bạn.</p>
+    <p style="margin:0;color:var(--mute)">App có sẵn <span id="nBuilt">…</span> từ (830 từ trong sách và 4.170 từ mở rộng, chia thành 200 ngày). Bạn vẫn nên thêm những từ tự gặp khi làm đề. Mỗi từ, hãy viết một câu về chính bạn.</p>
     <label>Từ / cụm từ tiếng Anh<input id="aE" required autocomplete="off"></label>
     <label>Nghĩa tiếng Việt<input id="aV" required autocomplete="off"></label>
     <label>Câu ví dụ <small>nên là câu về chính bạn</small><textarea id="aX" rows="2"></textarea></label>
@@ -336,7 +335,7 @@ textarea{resize:vertical}
   <div class="card panel">
    <div class="set">
     <label hidden>Tuần hiện tại trong sách <small>Từ mới được lấy từ tuần 1 đến tuần này, theo thứ tự.</small><select id="sWeek" class="live"></select></label>
-    <label>Số từ mới mỗi ngày <small>Sách khuyên 80–100 từ/tuần, tức khoảng 15 từ/ngày. Áp dụng cho chế độ "Theo lịch"; Lộ trình luôn chia 15 từ mỗi ngày.</small><input id="sPer" class="live" type="number" min="0" max="60" step="1"></label>
+    <label>Số từ mới mỗi ngày <small>Áp dụng cho chế độ "Theo lịch". Lộ trình luôn chia 25 từ mỗi ngày.</small><input id="sPer" class="live" type="number" min="0" max="60" step="1"></label>
     <label>Chiều thẻ<select id="sDir" class="live"><option value="ev">Anh → Việt</option><option value="ve">Việt → Anh</option><option value="mix">Trộn cả hai</option></select></label>
     <label>Giọng đọc<select id="sVoice" class="live"><option value="en-GB">Anh – Anh</option><option value="en-US">Anh – Mỹ</option></select></label>
     <h3>Sao lưu</h3>
@@ -405,7 +404,7 @@ let words=[];                 // book cards
 let stories=[];               // day stories
 const prog=new Map();         // id -> state {id,due,ivl,ease,reps,lapses,f,u}
 const custom=new Map();       // id -> {id,e,vi,ex,t,w,custom:1,u}
-let settings={week:1,per:15,dir:'ev',voice:'en-GB',days:[],extra:{},u:0};
+let settings={week:1,per:25,dir:'ev',voice:'en-GB',days:[],extra:{},u:0};
 let col=null,dbOk=false;
 
 /* ---------- local cache ---------- */
@@ -544,7 +543,7 @@ function show(){
   cur=byId(queue[0]);if(!cur){queue.shift();return show()}
   dirNow=settings.dir==='mix'?(Math.random()<.5?'ev':'ve'):settings.dir;
   const s=prog.get(cur.id);
-  $('mTopic').textContent=(cur.custom?'Từ tự thêm':'Tuần '+cur.w)+(cur.t?' · '+cur.t:'');
+  $('mTopic').textContent=(cur.custom?'Từ tự thêm':wl(cur.w))+(cur.t?' · '+cur.t:'');
   $('mState').textContent=!s?'Mới':s.ivl===0?'Đang học':'Ôn lại';$('mState').className='chip'+(!s?' new':'');
   $('front').textContent=dirNow==='ev'?cur.e:cur.vi;
   $('ipa').textContent=dirNow==='ev'?(cur.ipa||''):'';
@@ -590,7 +589,7 @@ function drawDays(){const set=new Set(settings.days||[]);const t=today();let h='
 const dParse=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)};
 const dDiff=(a,b)=>Math.round((dParse(b)-dParse(a))/864e5);
 function planDays(){
-  const size=15,out=[];
+  const size=DAY,out=[];
   const b=words.map(w=>w.id),c=[...custom.values()].sort((a,b)=>a.u-b.u).map(x=>x.id);
   for(let i=0;i<b.length;i+=size)out.push(b.slice(i,i+size));
   for(let i=0;i<c.length;i+=size)out.push(c.slice(i,i+size));
@@ -602,7 +601,11 @@ function planStart(){
   return f||today();
 }
 const todayIdx=()=>Math.max(1,dDiff(planStart(),today())+1);
-function bookDays(){const b=words.map(w=>w.id),o=[];for(let i=0;i<b.length;i+=15)o.push(b.slice(i,i+15));return o}
+const DAY=25,BOOK_N=830;
+const wl=w=>w>100?'Mở rộng '+(w-100):'Tuần '+w;
+function bookDays(){const b=words.map(w=>w.id),o=[];for(let i=0;i<b.length;i+=DAY)o.push(b.slice(i,i+DAY));return o}
+function storyIds(st){return st.ids||words.slice(0,BOOK_N).slice((st.d-1)*15,st.d*15).map(w=>w.id)}
+function storiesFor(ids){const set=new Set(ids);return stories.filter(st=>storyIds(st).some(i=>set.has(i)))}
 function openedSet(){return new Set(bookDays().slice(0,todayIdx()).flat())}
 function backlog(){return bookDays().slice(0,todayIdx()-1).flat().filter(id=>!prog.has(id))}
 function firstOpenDay(){const d=bookDays(),ti=Math.min(todayIdx(),d.length);for(let i=0;i<ti;i++)if(d[i].some(id=>!prog.has(id)))return i+1;return ti}
@@ -612,14 +615,14 @@ function renderPlan(){
   const learned=id=>prog.has(id);
   let lateCount=0;
   const tiles=days.map((ids,i)=>{const n=i+1,k=ids.filter(learned).length,date=addDays(st,i);
-    const first=byId(ids[0]),wk=first&&!first.custom?'Tuần '+first.w:'Từ tự thêm';
+    const first=byId(ids[0]),wk=first&&!first.custom?wl(first.w):'Từ tự thêm';
     const done=k===ids.length,late=n<ti&&!done;if(late)lateCount++;
     const cls='tile'+(n===ti?' today':'')+(done?' done':'')+(late?' late':'');
     const stt=done?'Đã học xong':late?'Còn '+(ids.length-k)+' từ chưa học':n===ti?'Hôm nay · '+k+'/'+ids.length+' đã học':k?k+'/'+ids.length+' đã học':'Chưa học';
-    return '<button type="button" class="'+cls+'" data-day="'+n+'"><b>Ngày '+n+'</b><small>'+fmt(date)+' · '+esc(wk)+' · '+ids.length+' từ</small><span class="tr"><i style="width:'+(k/ids.length*100)+'%"></i></span><small class="st">'+stt+(stories[i]?' · có truyện':'')+'</small></button>'});
+    return '<button type="button" class="'+cls+'" data-day="'+n+'"><b>Ngày '+n+'</b><small>'+fmt(date)+' · '+esc(wk)+' · '+ids.length+' từ</small><span class="tr"><i style="width:'+(k/ids.length*100)+'%"></i></span><small class="st">'+stt+(storiesFor(ids).length?' · có truyện':'')+'</small></button>'});
   $('tiles').innerHTML=tiles.join('');
   $('plTitle').textContent='Hôm nay là Ngày '+Math.min(ti,days.length)+' / '+days.length;
-  $('plSub').textContent='Mỗi ngày 15 từ theo thứ tự trong sách, kèm một câu chuyện ngắn dùng các từ đó'+(lateCount?' · '+lateCount+' ngày trước còn từ chưa học':'')+'. Bấm vào một ngày để học bộ từ của ngày đó.';
+  $('plSub').textContent='Mỗi ngày '+DAY+' từ: các từ trong sách trước, rồi đến từ mở rộng, kèm truyện ngắn dùng các từ đó'+(lateCount?' · '+lateCount+' ngày trước còn từ chưa học':'')+'. Bấm vào một ngày để học bộ từ của ngày đó.';
 }
 $('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;
   settings.mode='day';settings.modeDay=+b.dataset.day;settings.modeDate=today();dayDone=null;if(!settings.start)settings.start=planStart();saveSettings();syncModeUI();buildQueue();show();
@@ -640,7 +643,7 @@ let pc=null,pFlip=false,lastFocus=null;
 function openPop(id){
   pc=byId(id);if(!pc)return;pFlip=false;lastFocus=document.activeElement;
   const s=prog.get(id);
-  $('popTopic').textContent=(pc.custom?'Từ tự thêm':'Tuần '+pc.w)+(pc.t?' · '+pc.t:'');
+  $('popTopic').textContent=(pc.custom?'Từ tự thêm':wl(pc.w))+(pc.t?' · '+pc.t:'');
   $('popState').textContent=!s?'Mới':s.ivl===0?'Đang học':s.ivl>=21?'Đã thuộc':'Đang ôn';
   $('popE').textContent=pc.e;$('popIpa').textContent=pc.ipa||'';
   $('popVi').textContent=pc.vi;$('popEx').textContent=pc.ex?'Trong sách: '+pc.ex:'';
@@ -686,15 +689,16 @@ $('lagBtn').addEventListener('click',()=>{settings.mode='catchup';dayDone=null;s
 
 /* ---------- story ---------- */
 let stOpen=false;
+function curStories(){return storiesFor(planDays()[(settings.modeDay||todayIdx())-1]||[])}
 function renderStory(){
-  const show=settings.mode==='day';const st=show?stories[(settings.modeDay||todayIdx())-1]:null;
-  $('storyBox').hidden=!st;if(!st)return;
-  $('stTitle').textContent='Câu chuyện Ngày '+st.d+': '+st.t;
-  $('stEn').innerHTML=esc(st.en).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
-  $('stVi').textContent=st.vi;$('stVi').hidden=!stOpen;$('stTr').textContent=stOpen?'Ẩn bản dịch':'Xem bản dịch';
+  const show=settings.mode==='day';const list=show?curStories():[];
+  $('storyBox').hidden=!list.length;if(!list.length)return;
+  $('stTitle').textContent=list.length>1?'Câu chuyện của ngày ('+list.length+' truyện)':'Câu chuyện: '+list[0].t;
+  $('stEn').innerHTML=list.map(st=>(list.length>1?'<strong>'+esc(st.t)+'</strong><br>':'')+esc(st.en).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')).join('<br><br>');
+  $('stVi').innerHTML=list.map(st=>(list.length>1?'<strong>'+esc(st.t)+'</strong><br>':'')+esc(st.vi)).join('<br><br>');$('stVi').hidden=!stOpen;$('stTr').textContent=stOpen?'Ẩn bản dịch':'Xem bản dịch';
 }
 $('stTr').addEventListener('click',()=>{stOpen=!stOpen;renderStory()});
-$('stSay').addEventListener('click',()=>{const st=stories[(settings.modeDay||todayIdx())-1];if(st)speak(st.en.replace(/\*\*/g,''))});
+$('stSay').addEventListener('click',()=>{const l=curStories();if(l.length)speak(l.map(st=>st.en.replace(/\*\*/g,'')).join(' '))});
 
 /* ---------- today list ---------- */
 function renderToday(){
@@ -729,7 +733,7 @@ function renderProgress(){
   $('kNew').textContent=nNew;$('kLearn').textContent=nLearn;$('kKnown').textContent=nKnown;$('kWrong').textContent=wr.length;
   const tot=Math.max(1,nNew+nLearn+nKnown);
   $('kBar').innerHTML='<i style="width:'+(nKnown/tot*100)+'%;background:var(--good)"></i><i style="width:'+(nLearn/tot*100)+'%;background:#7d95ff"></i>';
-  $('kGoal').textContent='Mục tiêu sách: 4.500 từ · bạn đã học '+(nLearn+nKnown).toLocaleString('vi-VN')+' ('+((nLearn+nKnown)/45).toFixed(1)+'%)';
+  $('kGoal').textContent='Mục tiêu: 5.000 từ · bạn đã học '+(nLearn+nKnown).toLocaleString('vi-VN')+' ('+((nLearn+nKnown)/50).toFixed(1)+'%)';
   // reviews per day
   const log=settings.log||{};const days=[...Array(14)].map((_,i)=>addDays(t,i-13));const mx=Math.max(1,...days.map(d=>log[d]||0));
   $('chRev').innerHTML=days.map(d=>{const n=log[d]||0;return '<div class="'+(d===t?'t':'')+'" title="'+d+'"><span>'+(n||'')+'</span><i style="height:'+(n/mx*90)+'%"></i><span>'+d.slice(8)+'</span></div>'}).join('');
@@ -744,7 +748,7 @@ function renderProgress(){
   // per week
   const ws=[...new Set(words.map(w=>w.w))];
   $('weekBars').innerHTML=ws.map(w=>{const list=words.filter(x=>x.w===w);let k=0,l=0;for(const c of list){const s=prog.get(c.id);if(s)s.ivl>=21?k++:l++}
-    return '<div class="wk"><span>Tuần '+w+'</span><span class="tr"><i style="width:'+(k/list.length*100)+'%;background:var(--good)"></i><i style="width:'+(l/list.length*100)+'%;background:#7d95ff"></i></span><span>'+(k+l)+'/'+list.length+'</span></div>'}).join('');
+    return '<div class="wk"><span>'+wl(w)+'</span><span class="tr"><i style="width:'+(k/list.length*100)+'%;background:var(--good)"></i><i style="width:'+(l/list.length*100)+'%;background:#7d95ff"></i></span><span>'+(k+l)+'/'+list.length+'</span></div>'}).join('');
   // days
   const set=new Set(settings.days||[]);let h='';for(let i=69;i>=0;i--){const d=addDays(t,-i);h+='<i class="'+(set.has(d)?'on':'')+(i===0?' today':'')+'" title="'+d+'"></i>'}$('daysP').innerHTML=h;
 }
@@ -777,7 +781,7 @@ $('rows').addEventListener('click',e=>{const o=e.target.closest('[data-open]');i
   if(pendingDel!==id){pendingDel=id;b.textContent='Nhấn lần nữa để xóa';return}
   const c=custom.get(id);if(c){const v={id,custom:1,deleted:1,u:Date.now()};custom.delete(id);prog.delete(id);put(id,v)}
   pendingDel=null;refresh()});
-addEventListener('claude:export',e=>e.detail.setRows('#rows',listRows.map(c=>({'Từ':c.e,'Nghĩa':c.vi,'Cụm từ đi kèm':(c.col||[]).join('; '),'Ví dụ':c.s||c.ex||'','Tuần':c.custom?'Tự thêm':c.w,'Trạng thái':stName[status(c)]}))));
+addEventListener('claude:export',e=>e.detail.setRows('#rows',listRows.map(c=>({'Từ':c.e,'Nghĩa':c.vi,'Cụm từ đi kèm':(c.col||[]).join('; '),'Ví dụ':c.s||c.ex||'','Tuần':c.custom?'Tự thêm':wl(c.w),'Trạng thái':stName[status(c)]}))));
 
 /* ---------- add view ---------- */
 $('addForm').addEventListener('submit',e=>{e.preventDefault();
@@ -790,8 +794,8 @@ $('addForm').addEventListener('submit',e=>{e.preventDefault();
 const weeksWithWords=()=>[...new Set(words.map(w=>w.w))];
 function fillSettings(){
   $('sWeek').innerHTML=Array.from({length:52},(_,i)=>{const n=words.filter(w=>w.w===i+1).length;return '<option value="'+(i+1)+'">Tuần '+(i+1)+(n?' ('+n+' từ)':'')+'</option>'}).join('');
-  $('modeWeek').innerHTML=weeksWithWords().map(w=>'<option value="'+w+'">Tuần '+w+'</option>').join('');
-  $('fWeek').innerHTML='<option value="">Mọi tuần</option>'+weeksWithWords().map(w=>'<option value="'+w+'">Tuần '+w+'</option>').join('');
+  $('modeWeek').innerHTML=weeksWithWords().map(w=>'<option value="'+w+'">'+wl(w)+'</option>').join('');
+  $('fWeek').innerHTML='<option value="">Mọi tuần</option>'+weeksWithWords().map(w=>'<option value="'+w+'">'+wl(w)+'</option>').join('');
 }
 function syncSettingsUI(){$('sWeek').value=settings.week;$('sPer').value=settings.per;$('sDir').value=settings.dir;$('sVoice').value=settings.voice}
 $('sWeek').addEventListener('change',e=>{settings.week=+e.target.value;saveSettings();buildQueue();refresh(false);ok('Đã chuyển sang tuần '+settings.week)});
@@ -826,8 +830,8 @@ function refresh(rebuild=true){
 
 /* ---------- boot ---------- */
 loadLocal();
-Promise.all([fetch('words.json').then(r=>r.json()),fetch('stories.json').then(r=>r.json()).catch(()=>[])]).then(([d,st])=>{
-  words=d;stories=st;fillSettings();syncSettingsUI();rollDay();syncModeUI();buildQueue();show();connect();
+Promise.all([fetch('words.json').then(r=>r.json()),fetch('stories.json').then(r=>r.json()).catch(()=>[]),fetch('extra.json').then(r=>r.json()).catch(()=>[])]).then(([d,st,ex])=>{
+  words=d.concat(ex);const nb=document.getElementById('nBuilt');if(nb)nb.textContent=words.length.toLocaleString('vi-VN');stories=st;fillSettings();syncSettingsUI();rollDay();syncModeUI();buildQueue();show();connect();
 }).catch(()=>{setSync('Không tải được danh sách từ. Hãy tải lại trang.')});
 }
 </script>
